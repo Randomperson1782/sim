@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Your Application</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+      color: #222222;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Simulation Entry Screen */
+    .sim-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f4f7f9;
+      padding: 24px;
+    }
+
+    .sim-screen.hidden {
+      display: none;
+    }
+
+    .sim-card {
+      background: #ffffff;
+      border: 1px solid #d2dbe0;
+      border-radius: 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      max-width: 420px;
+      width: 100%;
+      padding: 28px 26px;
+    }
+
+    .sim-card h1 {
+      margin: 0 0 8px 0;
+      font-size: 20px;
+      font-weight: 500;
+      color: #b23427;
+    }
+
+    .sim-card p {
+      margin: 0 0 20px 0;
+      font-size: 13.5px;
+      color: #4a5560;
+    }
+
+    .sim-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #222222;
+      margin-bottom: 6px;
+    }
+
+    .sim-input {
+      width: 100%;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 14px;
+      border: 1px solid #bfc9cf;
+      border-radius: 4px;
+      color: #222222;
+      margin-bottom: 16px;
+    }
+
+    .sim-input:focus {
+      outline: none;
+      border-color: #256e84;
+      box-shadow: 0 0 0 2px rgba(37, 110, 132, 0.15);
+    }
+
+    .sim-error {
+      display: none;
+      color: #b23427;
+      font-size: 12.5px;
+      margin: -10px 0 14px 0;
+    }
+
+    .sim-error.visible {
+      display: block;
+    }
+
+    .sim-submit-btn {
+      width: 100%;
+      background-color: #256e84;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+
+    .sim-submit-btn:hover {
+      background-color: #1d596b;
+    }
+
+    /* Portal Page Wrapper */
+    .page-wrapper {
+      display: none;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 14px 20px 48px 20px;
+    }
+
+    .page-wrapper.visible {
+      display: block;
+    }
+
+    /* Clickable blue links */
+    .blue-link {
+      color: #1f6c9a;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .blue-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Top user utility bar */
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: baseline;
+      gap: 18px;
+      padding: 4px 4px 20px 4px;
+    }
+
+    .user-name-top {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #1c1c1c;
+      text-transform: uppercase;
+    }
+
+    .logout-link {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      color: #333333;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .logout-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Classic Slate / QuestDenied folder tab navigation */
+    .tab-nav-wrapper {
+      position: relative;
+      margin-bottom: 28px;
+      border-bottom: 1px solid #d2dbe0;
+      background: linear-gradient(to bottom, transparent 70%, rgba(190, 204, 212, 0.28) 100%);
+    }
+
+    .tab-nav {
+      display: flex;
+      align-items: flex-end;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      gap: 0;
+    }
+
+    .tab-nav li {
+      position: relative;
+      margin-right: -4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid #c9d5dc;
+      border-bottom: none;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      background: linear-gradient(to bottom, #e4ecf0 0%, #d4dfe5 100%);
+      color: #111111;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 22px 9px 22px;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: background 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: linear-gradient(to bottom, #edf3f6 0%, #dde6ec 100%);
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #256e84;
+      z-index: 3;
+      border-color: #d2dbe0;
+      padding-bottom: 10px;
+      margin-bottom: -1px;
+      box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .tab-fade-tail {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(to right, rgba(212, 223, 229, 0.55), rgba(255, 255, 255, 0));
+      border-top-right-radius: 10px;
+      margin-left: 2px;
+      pointer-events: none;
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .placeholder-card {
+      border: 1px solid #dce3e8;
+      background-color: #f9fbfc;
+      padding: 20px 22px;
+      border-radius: 4px;
+      margin-top: 12px;
+    }
+
+    /* Section Headings */
+    h1.welcome-heading {
+      font-size: 20px;
+      font-weight: 400;
+      color: #b23427;
+      margin: 0 0 14px 0;
+      line-height: 1.3;
+    }
+
+    h2.section-heading {
+      font-size: 18px;
+      font-weight: 400;
+      color: #b23427;
+      margin: 28px 0 12px 0;
+      line-height: 1.3;
+    }
+
+    .id-status-line {
+      font-size: 14px;
+      color: #2c2c2c;
+      margin: 0 0 18px 0;
+    }
+
+    .id-status-line strong {
+      font-weight: 700;
+    }
+
+    .id-divider {
+      margin: 0 8px;
+      font-weight: 700;
+      color: #333333;
+    }
+
+    /* QuestDenials Video Row */
+    .questdenials-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 22px 0;
+      font-size: 14px;
+      color: #222222;
+    }
+
+    .video-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 15px;
+      background-color: #5e7f98;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .video-icon svg {
+      width: 8px;
+      height: 8px;
+      fill: #ffffff;
+      margin-left: 1px;
+    }
+
+    /* Highlighted Status Update Box */
+    .status-update-box {
+      background-color: #fff9c4;
+      border: 1px solid #e6d77a;
+      border-radius: 3px;
+      padding: 16px 18px 14px 18px;
+      margin: 18px 0 26px 0;
+    }
+
+    .status-update-box .section-heading {
+      margin: 0 0 10px 0;
+    }
+
+    .status-update-text {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      color: #222222;
+    }
+
+    .view-update-link {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1f6c9a;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .view-update-link:hover {
+      color: #8b0000;
+      text-decoration: underline;
+    }
+
+    /* Checklist Note */
+    .checklist-note {
+      font-style: italic;
+      font-size: 13.5px;
+      color: #222222;
+      margin: 0 0 14px 0;
+      line-height: 1.55;
+    }
+
+    /* Checklist Table */
+    .checklist-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .checklist-table thead tr {
+      background-color: #dadada;
+    }
+
+    .checklist-table th {
+      text-align: left;
+      font-weight: 700;
+      color: #111111;
+      padding: 8px 10px;
+      border-bottom: 1px solid #c8c8c8;
+    }
+
+    .checklist-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e0e0e0;
+      vertical-align: top;
+      color: #222222;
+    }
+
+    .checklist-table tbody tr:hover {
+      background-color: #fafafa;
+    }
+
+    .col-status {
+      width: 15%;
+      white-space: nowrap;
+    }
+
+    .col-details {
+      width: 72%;
+    }
+
+    .col-date {
+      width: 13%;
+      white-space: nowrap;
+    }
+
+    .status-cell-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .check-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .sub-detail {
+      display: block;
+      margin-top: 3px;
+      color: #666666;
+      font-size: 13.5px;
+    }
+
+    /* Action & Help Row below Checklist */
+    .checklist-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-top: 12px;
+      margin-bottom: 10px;
+    }
+
+    .qb-btn {
+      display: inline-block;
+      background-color: #f3f5f6;
+      border: 1px solid #bfc9cf;
+      border-radius: 3px;
+      color: #222222;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      cursor: default;
+      text-decoration: none;
+    }
+
+    .help-text {
+      font-size: 13.5px;
+      color: #333333;
+    }
+
+    /* Upload Materials */
+    .received-docs-list {
+      margin: 8px 0 16px 0;
+      padding-left: 22px;
+      font-size: 13.5px;
+    }
+
+    .received-docs-list li {
+      margin-bottom: 4px;
+    }
+
+    .upload-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background-color: #f8f9fa;
+      border: 1px solid #e1e5e8;
+      border-radius: 3px;
+      margin-top: 10px;
+    }
+
+    .upload-form select {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 5px 8px;
+      border: 1px solid #bfc9cf;
+      border-radius: 3px;
+      background: #ffffff;
+      color: #222222;
+    }
+
+    /* Unclickable Choose File control */
+    .file-picker-locked {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      user-select: none;
+      cursor: default;
+    }
+
+    .file-picker-locked .fake-choose-btn {
+      display: inline-block;
+      background-color: #efefef;
+      border: 1px solid #767676;
+      border-radius: 2px;
+      color: #222222;
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 2px 8px;
+      line-height: 1.4;
+    }
+
+    .file-picker-locked .fake-file-status {
+      font-size: 13px;
+      color: #222222;
+    }
+
+    /* Verify Address */
+    .address-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 48px;
+      margin: 10px 0 12px 0;
+    }
+
+    .address-block {
+      min-width: 220px;
+    }
+
+    .address-label {
+      font-style: italic;
+      font-weight: 700;
+      color: #333333;
+      margin-bottom: 4px;
+    }
+
+    .address-lines {
+      line-height: 1.5;
+      color: #222222;
+    }
+
+    /* Account Tools */
+    .account-tools {
+      margin-top: 34px;
+      padding-top: 14px;
+      border-top: 1px solid #e0e0e0;
+      font-size: 13px;
+      color: #444444;
+    }
+
+    .account-tools em {
+      font-style: italic;
+      margin-right: 8px;
+    }
+
+    .account-tools .blue-link {
+      margin-right: 14px;
+    }
+
+    /* Small Popup Dialog */
+    .popup-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.38);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .popup-backdrop.open {
+      display: flex;
+    }
+
+    .popup-box {
+      background: #ffffff;
+      max-width: 340px;
+      width: 100%;
+      border: 1px solid #d2dbe0;
+      border-radius: 6px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+      padding: 20px 22px 16px 22px;
+      text-align: center;
+      animation: popIn 0.14s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .popup-message {
+      margin: 0 0 16px 0;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #222222;
+      line-height: 1.45;
+    }
+
+    .popup-ok-btn {
+      background-color: #256e84;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 20px;
+      cursor: pointer;
+    }
+
+    .popup-ok-btn:hover {
+      background-color: #1d596b;
+    }
+
+    /* =====================================================
+       STEP 3: DECISION LETTER PAGE (Status Update Redirect)
+       ===================================================== */
+    .decision-page {
+      display: none;
+      min-height: 100vh;
+      background-color: #ffffff;
+      padding: 20px 24px 64px 24px;
+    }
+
+    .decision-page.visible {
+      display: block;
+    }
+
+    .decision-container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .decision-date {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #222222;
+      margin: 0 0 16px 0;
+    }
+
+    .ncm-banner {
+      position: relative;
+      width: 100%;
+      min-height: 162px;
+      background-color: #a62619;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 32px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .ncm-banner-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .ncm-banner-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 46px;
+      font-weight: 400;
+      color: #ffffff;
+      line-height: 1.12;
+      letter-spacing: -0.4px;
+    }
+
+    .ncm-banner-subtitle {
+      margin: 6px 0 0 0;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: #ffffff;
+      line-height: 1.25;
+      letter-spacing: 0.1px;
+    }
+
+    .ncm-banner-arcs {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 260px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .decision-salutation {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      color: #222222;
+      margin: 0 0 22px 0;
+      line-height: 1.5;
+    }
+
+    .decision-body {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      color: #222222;
+      margin: 0;
+      line-height: 1.62;
+    }
+
+    .decision-link {
+      color: #25709c;
+      text-decoration: none;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* Fullscreen Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+    }
+
+    #confetti-canvas.active {
+      display: block;
+    }
+
+    @media (max-width: 700px) {
+      .tab-btn {
+        font-size: 13px;
+        padding: 8px 12px;
+      }
+      .checklist-table th, .checklist-table td {
+        padding: 7px 6px;
+        font-size: 13px;
+      }
+      .col-status {
+        width: 24%;
+      }
+      .col-date {
+        width: 20%;
+      }
+      .ncm-banner {
+        min-height: 130px;
+        padding: 22px 18px;
+      }
+      .ncm-banner-title {
+        font-size: 30px;
+      }
+      .ncm-banner-subtitle {
+        font-size: 16px;
+      }
+      .ncm-banner-arcs {
+        width: 170px;
+        opacity: 0.7;
+      }
+      .decision-salutation,
+      .decision-body {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Step 1: Simulation Entry Prompt -->
+  <div id="sim-screen" class="sim-screen">
+    <div class="sim-card">
+      <h1>Application Portal Simulation</h1>
+      <p>Enter your name to generate your simulated Manage Your Application page.</p>
+      <form id="sim-form" novalidate>
+        <label for="sim-name-input" class="sim-label">Your Name</label>
+        <input
+          type="text"
+          id="sim-name-input"
+          class="sim-input"
+          placeholder="e.g., Jordan Taylor"
+          autocomplete="off"
+          required
+        />
+        <div id="sim-error" class="sim-error">Please enter your name to continue.</div>
+        <button type="submit" class="sim-submit-btn">Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Step 2: Replicated Manage Your Application Page -->
+  <div id="portal-page" class="page-wrapper">
+    <!-- Top Account Utility Bar -->
+    <div class="top-bar">
+      <span id="user-name-top" class="user-name-top"></span>
+      <a href="#" id="top-logout" class="logout-link">LOGOUT</a>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tab-nav-wrapper">
+      <ul class="tab-nav" role="tablist">
+        <li>
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="manage">Manage</button>
+        </li>
+        <li>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="badges">Denied Badges</button>
+        </li>
+        <li>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rankings">Rankings &amp; Regular Decision</button>
+        </li>
+        <li class="tab-fade-tail" aria-hidden="true"></li>
+      </ul>
+    </div>
+
+    <!-- TAB 1: MANAGE -->
+    <main id="tab-manage" class="tab-panel active">
+      <h1 id="welcome-heading" class="welcome-heading"></h1>
+
+      <p class="id-status-line">
+        <strong>QuestDenied ID:</strong> <span id="sim-qb-id"></span><span class="id-divider">|</span><strong>APPLICATION SUBMITTED</strong>
+      </p>
+
+      <div class="questdenials-row">
+        <span class="video-icon" aria-hidden="true">
+          <svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="2,1 9,5 2,9" />
+          </svg>
+        </span>
+        <span>
+          Watch the <a href="#" class="blue-link avoid-link">Manage Page QuestDenials video</a> to learn how to navigate the Manage page.
+        </span>
+      </div>
+
+      <!-- Highlighted Status Update -->
+      <section class="status-update-box" aria-labelledby="heading-status-update">
+        <h2 id="heading-status-update" class="section-heading">Status Update</h2>
+        <p class="status-update-text">An update to your application was last posted December 1, 2026.</p>
+        <a href="#status-update" id="view-update-link" class="view-update-link">View Update &gt;&gt;</a>
+      </section>
+
+      <!-- Application Checklist -->
+      <section aria-labelledby="heading-checklist">
+        <h2 id="heading-checklist" class="section-heading">Application Checklist</h2>
+        <p class="checklist-note">
+          Note: It may take a few minutes for uploaded materials to be marked as received on your checklist. Please also be aware that checklist submission dates reflect Eastern Time.
+        </p>
+
+        <table class="checklist-table">
+          <thead>
+            <tr>
+              <th class="col-status">Status</th>
+              <th class="col-details">Details</th>
+              <th class="col-date">Date</th>
+            </tr>
+          </thead>
+          <tbody id="checklist-body">
+            <!-- Populated dynamically with random school names and dates -->
+          </tbody>
+        </table>
+
+        <div class="checklist-footer-bar">
+          <button type="button" class="qb-btn" aria-disabled="true">Download Match Agreement Form</button>
+          <span class="help-text">
+            View FAQs and ask additional questions through our help portal,
+            <a href="#" class="blue-link avoid-link">AskQD</a>,
+            or visit our
+            <a href="#" class="blue-link avoid-link">Resource Library</a>
+            for more information.
+          </span>
+        </div>
+      </section>
+
+      <!-- Upload Materials -->
+      <section aria-labelledby="heading-upload">
+        <h2 id="heading-upload" class="section-heading">Upload Materials</h2>
+        <p>
+          Upload your transcript(s), test score report(s) (including AP or IB), School Profile, or Match Agreement Form below. We accept unofficial transcripts and test score reports. You may preview all uploaded materials in your Application Proof.
+          <a href="#" class="blue-link avoid-link">Read our FAQs</a>
+          for more information.
+        </p>
+        <p style="margin-bottom: 6px;">We have received the following documents from you:</p>
+        <ul class="received-docs-list" id="received-docs-list">
+          <!-- Populated dynamically with random school names and dates -->
+        </ul>
+
+        <form class="upload-form" id="upload-form">
+          <select id="material-type" aria-label="Material Type">
+            <option value="Transcript (Copy)">Transcript (Copy)</option>
+            <option value="Test Score Report">Test Score Report</option>
+            <option value="School Profile">School Profile</option>
+            <option value="Match Agreement Form">Match Agreement Form</option>
+          </select>
+          <span class="file-picker-locked" aria-disabled="true">
+            <span class="fake-choose-btn">Choose File</span>
+            <span class="fake-file-status">No file chosen</span>
+          </span>
+          <button type="submit" class="qb-btn" aria-disabled="true">Upload</button>
+        </form>
+      </section>
+
+      <!-- Verify Address -->
+      <section aria-labelledby="heading-address">
+        <h2 id="heading-address" class="section-heading">Verify Address</h2>
+        <p style="margin-bottom: 10px;">We have your addresses listed as follows:</p>
+        <div class="address-grid">
+          <div class="address-block">
+            <div class="address-label">Permanent Address</div>
+            <div class="address-lines">Earth</div>
+          </div>
+          <div class="address-block">
+            <div class="address-label">Mailing Address</div>
+            <div class="address-lines">Earth</div>
+          </div>
+        </div>
+        <a href="#" class="blue-link avoid-link">Edit Addresses</a>
+      </section>
+
+      <!-- Application Proof -->
+      <section aria-labelledby="heading-proof">
+        <h2 id="heading-proof" class="section-heading">Application Proof</h2>
+        <p>
+          Before you submit your application, we strongly encourage you to preview your Application Proof to ensure all information displays correctly, especially your writing responses.
+          <em>Note:</em> The proof may include sections that do not apply to your application and may appear blank. This is a proof of your application and is for your reference only. Do not send this proof by mail as your application.
+        </p>
+        <p>
+          <a href="#" class="blue-link avoid-link">Preview Application Proof</a>
+        </p>
+      </section>
+    </main>
+
+    <!-- TAB 2: DENIED BADGES -->
+    <section id="tab-badges" class="tab-panel">
+      <h1 class="welcome-heading">Denied Badges</h1>
+      <div class="placeholder-card">
+        <p style="margin: 0;">You can't avoid it. Switch back to <strong>Manage</strong> and click <strong>View Update &gt;&gt;</strong>.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: RANKINGS & REGULAR DECISION -->
+    <section id="tab-rankings" class="tab-panel">
+      <h1 class="welcome-heading">Rankings &amp; Regular Decision</h1>
+      <div class="placeholder-card">
+        <p style="margin: 0;">You can't avoid it. Switch back to <strong>Manage</strong> and click <strong>View Update &gt;&gt;</strong>.</p>
+      </div>
+    </section>
+
+    <!-- Account Tools -->
+    <div class="account-tools">
+      <em>Account Tools:</em>
+      <a href="#" class="blue-link avoid-link">Change Email Address</a>
+      <a href="#" class="blue-link avoid-link">Change Password</a>
+      <a href="#" class="blue-link avoid-link">Logout</a>
+    </div>
+  </div>
+
+  <!-- Step 3: Redirected Decision Letter Page -->
+  <div id="decision-page" class="decision-page" aria-live="polite">
+    <div class="decision-container">
+      <p class="decision-date">December 1, 2026</p>
+
+      <header class="ncm-banner">
+        <div class="ncm-banner-content">
+          <h1 class="ncm-banner-title">National College Match</h1>
+          <p class="ncm-banner-subtitle">For high school seniors</p>
+        </div>
+        <svg class="ncm-banner-arcs" viewBox="0 0 260 170" preserveAspectRatio="xMaxYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="285" cy="210" r="245" fill="none" stroke="#c03828" stroke-width="13" />
+          <circle cx="285" cy="210" r="185" fill="none" stroke="#dce9ee" stroke-width="13" />
+          <circle cx="285" cy="210" r="125" fill="none" stroke="#c03828" stroke-width="13" />
+        </svg>
+      </header>
+
+      <p class="decision-salutation">Dear <span id="decision-name"></span>,</p>
+
+      <p class="decision-body">
+        We are writing to inform you that, unfortunately, you were not among the Finalists selected by our college partners to receive the Match Scholarship. However, there continue to be options for your college journey through QuestDenied, and you still have more opportunities to be admitted to our college partners, who meet 100% of demonstrated financial need. We strongly encourage you to review your admission opportunities at each school you ranked and apply to any of our college partners through <a class="decision-link" aria-disabled="true" tabindex="-1">QuestDenied Regular Decision</a>.
+      </p>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Small Popup Dialog -->
+  <div id="popup-backdrop" class="popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="popup-message">
+    <div class="popup-box">
+      <p id="popup-message" class="popup-message"></p>
+      <button type="button" id="popup-ok-btn" class="popup-ok-btn">OK</button>
+    </div>
+  </div>
+
+  <script>
+    const checkSvg = `
+      <svg class="check-icon" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M3.2 10.6 L7.8 15.2 L17.2 4.6" fill="none" stroke="#53a930" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    `;
+
+    // Random school name generator
+    const namePrefixes = [
+      "Pine", "Oak", "Silver", "Cedar", "Maple", "North", "West", "Brook",
+      "River", "Clear", "Sun", "Lake", "Meadow", "Summit", "Valley",
+      "Harbor", "Green", "Stone", "High", "Red", "Briar", "Willow",
+      "Aspen", "Crest", "Golden", "Shadow", "Timber", "Iron", "Fair", "Spring"
+    ];
+
+    const nameSuffixes = [
+      "crest", "wood", "ridge", "brook", "view", "field", "haven", "dale",
+      "mont", "water", "side", "land", "park", "ford", "hill", "creek",
+      "grove", "bend", "port", "hollow", "point", "stone"
+    ];
+
+    const hsTypes = [
+      "High School",
+      "Preparatory High School",
+      "Senior High School",
+      "Technical High School",
+      "Academy"
+    ];
+
+    const collegeTypes = [
+      "Community College",
+      "State Community College",
+      "Technical College",
+      "Junior College",
+      "State College"
+    ];
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    // Random date through August (08/01/2026 - 08/31/2026)
+    function randomAugustDate() {
+      const day = randInt(1, 31);
+      return `08/${pad2(day)}/2026`;
+    }
+
+    // Random date for recommendations & school report: late August (08/24-08/31) or very early October (10/01-10/05)
+    function randomRecOrReportDate() {
+      const useEarlyOctober = Math.random() < 0.5;
+      if (useEarlyOctober) {
+        const day = randInt(1, 5);
+        return `10/${pad2(day)}/2026`;
+      } else {
+        const day = randInt(24, 31);
+        return `08/${pad2(day)}/2026`;
+      }
+    }
+
+    function randomTimeStamp() {
+      const hour = randInt(1, 12);
+      const minute = randInt(0, 59);
+      const ampm = Math.random() < 0.7 ? "PM" : "AM";
+      return `${pad2(hour)}:${pad2(minute)} ${ampm}`;
+    }
+
+    function generatePlaceName() {
+      const prefix = pickRandom(namePrefixes);
+      let suffix = pickRandom(nameSuffixes);
+      while (prefix.toLowerCase() === suffix.toLowerCase()) {
+        suffix = pickRandom(nameSuffixes);
+      }
+      return prefix + suffix;
+    }
+
+    function generateRandomSchools() {
+      const hsBase = generatePlaceName();
+      let collegeBase = generatePlaceName();
+      while (collegeBase === hsBase) {
+        collegeBase = generatePlaceName();
+      }
+      return {
+        highSchool: `${hsBase} ${pickRandom(hsTypes)}`,
+        college: `${collegeBase} ${pickRandom(collegeTypes)}`
+      };
+    }
+
+    function generateSimId() {
+      return String(Math.floor(100000000 + Math.random() * 900000000));
+    }
+
+    const tbody = document.getElementById("checklist-body");
+    const receivedDocsList = document.getElementById("received-docs-list");
+
+    function populateSchoolContent(highSchool, college) {
+      const appDate = randomAugustDate();
+      const matchFormDate = randomAugustDate();
+      const collegeTranscriptDate = randomAugustDate();
+      const hsTranscriptDate = randomAugustDate();
+      const schoolProfileDate = randomAugustDate();
+      const testScoreDate = randomAugustDate();
+      const optionalVideoDate = randomAugustDate();
+
+      const recJohnDate = randomRecOrReportDate();
+      const recJaneDate = randomRecOrReportDate();
+      const schoolReportDate = randomRecOrReportDate();
+
+      const checklistItems = [
+        { status: "Received", detail: "Application", sub: "", date: appDate },
+        { status: "Received", detail: "Match Agreement Form", sub: "", date: matchFormDate },
+        { status: "Received", detail: `Transcript for ${college}`, sub: "", date: collegeTranscriptDate },
+        { status: "Received", detail: `Transcript for ${highSchool}`, sub: "", date: hsTranscriptDate },
+        { status: "Received", detail: "School Profile", sub: "", date: schoolProfileDate },
+        { status: "Received", detail: "Test Score Report", sub: "", date: testScoreDate },
+        { status: "Received", detail: `Recommendation from John Doe, ${highSchool}`, sub: `Submitted on ${recJohnDate}.`, date: recJohnDate },
+        { status: "Received", detail: `Recommendation from Jane Doe, ${highSchool}`, sub: `Submitted on ${recJaneDate}.`, date: recJaneDate },
+        { status: "Received", detail: `School Report for ${highSchool} (Alex Smith)`, sub: `Submitted on ${schoolReportDate}.`, date: schoolReportDate },
+        { status: "Received", detail: "Optional Video", sub: "", date: optionalVideoDate },
+        { status: "Received", detail: "Match Agreement Form", sub: "", date: matchFormDate },
+        { status: "Received", detail: "Test Score Report - Student", sub: "", date: testScoreDate }
+      ];
+
+      tbody.innerHTML = "";
+      checklistItems.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="col-status">
+            <span class="status-cell-inner">${checkSvg}<span>${item.status}</span></span>
+          </td>
+          <td class="col-details">
+            ${item.detail}
+            ${item.sub ? `<span class="sub-detail">${item.sub}</span>` : ""}
+          </td>
+          <td class="col-date">${item.date}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      receivedDocsList.innerHTML = `
+        <li>${hsTranscriptDate} ${randomTimeStamp()} - Transcript (Copy): ${highSchool}</li>
+        <li>${matchFormDate} ${randomTimeStamp()} - Match Agreement Form</li>
+        <li>${collegeTranscriptDate} ${randomTimeStamp()} - Transcript (Copy): ${college}</li>
+      `;
+    }
+
+    // Tab switching
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    function activateTab(tabName) {
+      tabBtns.forEach(b => {
+        const isTarget = b.getAttribute("data-tab") === tabName;
+        b.classList.toggle("active", isTarget);
+        b.setAttribute("aria-selected", isTarget ? "true" : "false");
+      });
+      tabPanels.forEach(p => {
+        p.classList.toggle("active", p.id === "tab-" + tabName);
+      });
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        activateTab(btn.getAttribute("data-tab"));
+      });
+    });
+
+    // Core simulation elements & state
+    const simScreen = document.getElementById("sim-screen");
+    const portalPage = document.getElementById("portal-page");
+    const decisionPage = document.getElementById("decision-page");
+    const simForm = document.getElementById("sim-form");
+    const simNameInput = document.getElementById("sim-name-input");
+    const simError = document.getElementById("sim-error");
+    const userNameTop = document.getElementById("user-name-top");
+    const welcomeHeading = document.getElementById("welcome-heading");
+    const simQbId = document.getElementById("sim-qb-id");
+    const decisionName = document.getElementById("decision-name");
+
+    let currentUserName = "";
+
+    function showPortalView() {
+      stopConfetti();
+      decisionPage.classList.remove("visible");
+      simScreen.classList.add("hidden");
+      portalPage.classList.add("visible");
+      document.title = "Manage Your Application";
+      window.scrollTo(0, 0);
+    }
+
+    function showDecisionView(pushHistory) {
+      decisionName.textContent = currentUserName;
+      portalPage.classList.remove("visible");
+      simScreen.classList.add("hidden");
+      decisionPage.classList.add("visible");
+      document.title = "Status Update";
+      window.scrollTo(0, 0);
+
+      if (pushHistory) {
+        try {
+          history.pushState({ view: "decision" }, "", "#status-update");
+        } catch (err) {
+          window.location.hash = "status-update";
+        }
+      }
+
+      blastConfetti();
+    }
+
+    simForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const enteredName = simNameInput.value.trim();
+      if (!enteredName) {
+        simError.classList.add("visible");
+        simNameInput.focus();
+        return;
+      }
+
+      currentUserName = enteredName;
+      simError.classList.remove("visible");
+      userNameTop.textContent = enteredName.toUpperCase();
+      welcomeHeading.textContent = `Welcome, ${enteredName}!`;
+      simQbId.textContent = generateSimId();
+
+      const schools = generateRandomSchools();
+      populateSchoolContent(schools.highSchool, schools.college);
+      activateTab("manage");
+
+      showPortalView();
+      try {
+        history.replaceState({ view: "portal" }, "", "#manage");
+      } catch (err) {}
+    });
+
+    simNameInput.addEventListener("input", function () {
+      if (simNameInput.value.trim()) {
+        simError.classList.remove("visible");
+      }
+    });
+
+    // Top-right LOGOUT resets the simulation back to the name prompt
+    document.getElementById("top-logout").addEventListener("click", function (e) {
+      e.preventDefault();
+      stopConfetti();
+      decisionPage.classList.remove("visible");
+      portalPage.classList.remove("visible");
+      simScreen.classList.remove("hidden");
+      document.title = "Manage Your Application";
+      currentUserName = "";
+      simNameInput.value = "";
+      simNameInput.focus();
+      try {
+        history.replaceState({ view: "entry" }, "", window.location.pathname);
+      } catch (err) {}
+    });
+
+    // Browser Back/Forward support between Manage and Status Update
+    window.addEventListener("popstate", function (e) {
+      if (!currentUserName) return;
+      if (e.state && e.state.view === "decision") {
+        showDecisionView(false);
+      } else {
+        showPortalView();
+      }
+    });
+
+    // Popup helpers
+    const popupBackdrop = document.getElementById("popup-backdrop");
+    const popupMessage = document.getElementById("popup-message");
+    const popupOkBtn = document.getElementById("popup-ok-btn");
+
+    function showPopup(message) {
+      popupMessage.textContent = message;
+      popupBackdrop.classList.add("open");
+      popupOkBtn.focus();
+    }
+
+    function closePopup() {
+      popupBackdrop.classList.remove("open");
+    }
+
+    popupOkBtn.addEventListener("click", closePopup);
+    popupBackdrop.addEventListener("click", function (e) {
+      if (e.target === popupBackdrop) closePopup();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && popupBackdrop.classList.contains("open")) {
+        closePopup();
+      }
+    });
+
+    // All non-View-Update blue links trigger the "You can't avoid it" popup
+    document.querySelectorAll(".avoid-link").forEach(link => {
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        showPopup("You can't avoid it. Click View Update...");
+      });
+    });
+
+    // View Update >> redirects to the decision letter page and blasts confetti
+    document.getElementById("view-update-link").addEventListener("click", function (e) {
+      e.preventDefault();
+      showDecisionView(true);
+    });
+
+    // Keep upload form inert
+    document.getElementById("upload-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+    });
+
+    /* =====================================================
+       CONFETTI CANNON ENGINE (Self-contained HTML5 Canvas)
+       ===================================================== */
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const ctx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimId = null;
+    let confettiTimeouts = [];
+
+    const confettiColors = [
+      "#e53935", "#fdd835", "#1e88e5", "#43a047",
+      "#fb8c00", "#8e24aa", "#00acc1", "#ec407a",
+      "#ffca28", "#26a69a"
+    ];
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", () => {
+      if (confettiCanvas.classList.contains("active")) {
+        resizeConfettiCanvas();
+      }
+    });
+
+    function spawnBurst(originX, originY, count, angleMinDeg, angleMaxDeg, speedMin, speedMax) {
+      for (let i = 0; i < count; i++) {
+        const angleRad = (angleMinDeg + Math.random() * (angleMaxDeg - angleMinDeg)) * (Math.PI / 180);
+        const speed = speedMin + Math.random() * (speedMax - speedMin);
+        const isRibbon = Math.random() < 0.35;
+        confettiParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angleRad) * speed,
+          vy: Math.sin(angleRad) * speed,
+          width: isRibbon ? randInt(4, 7) : randInt(7, 12),
+          height: isRibbon ? randInt(12, 18) : randInt(5, 10),
+          color: pickRandom(confettiColors),
+          rotation: Math.random() * Math.PI * 2,
+          rotationSpeed: (Math.random() - 0.5) * 0.24,
+          tiltPhase: Math.random() * Math.PI * 2,
+          tiltSpeed: 0.08 + Math.random() * 0.12,
+          drag: 0.985 + Math.random() * 0.008,
+          gravity: 0.28 + Math.random() * 0.14,
+          swayAmplitude: 0.3 + Math.random() * 0.7,
+          swayPhase: Math.random() * Math.PI * 2,
+          opacity: 1
+        });
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      let aliveCount = 0;
+      for (let i = 0; i < confettiParticles.length; i++) {
+        const p = confettiParticles[i];
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.gravity;
+        p.swayPhase += 0.06;
+        p.x += p.vx + Math.sin(p.swayPhase) * p.swayAmplitude;
+        p.y += p.vy;
+        p.rotation += p.rotationSpeed;
+        p.tiltPhase += p.tiltSpeed;
+
+        if (p.y > confettiCanvas.height + 40) {
+          continue;
+        }
+        aliveCount++;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.scale(1, Math.cos(p.tiltPhase));
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.opacity;
+        ctx.fillRect(-p.width / 2, -p.height / 2, p.width, p.height);
+        ctx.restore();
+      }
+
+      if (aliveCount > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        stopConfetti();
+      }
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      confettiTimeouts.forEach(t => clearTimeout(t));
+      confettiTimeouts = [];
+      confettiParticles = [];
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiCanvas.classList.remove("active");
+    }
+
+    function blastConfetti() {
+      stopConfetti();
+      resizeConfettiCanvas();
+      confettiCanvas.classList.add("active");
+
+      const w = confettiCanvas.width;
+      const h = confettiCanvas.height;
+
+      // Wave 1: Huge dual bottom-corner cannons + top center explosion
+      spawnBurst(0, h * 0.88, 95, -78, -22, 13, 24);
+      spawnBurst(w, h * 0.88, 95, -158, -102, 13, 24);
+      spawnBurst(w * 0.5, -10, 70, 35, 145, 5, 13);
+
+      // Wave 2: Secondary side bursts for extra chaos
+      confettiTimeouts.push(setTimeout(() => {
+        const cw = confettiCanvas.width;
+        const ch = confettiCanvas.height;
+        spawnBurst(cw * 0.15, ch * 0.92, 65, -88, -38, 12, 22);
+        spawnBurst(cw * 0.85, ch * 0.92, 65, -142, -92, 12, 22);
+      }, 360));
+
+      // Wave 3: Top shower
+      confettiTimeouts.push(setTimeout(() => {
+        const cw = confettiCanvas.width;
+        spawnBurst(cw * 0.3, -10, 45, 50, 130, 4, 11);
+        spawnBurst(cw * 0.7, -10, 45, 50, 130, 4, 11);
+      }, 750));
+
+      confettiAnimId = requestAnimationFrame(animateConfetti);
+    }
+  </script>
+</body>
+</html>
